@@ -1,0 +1,185 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<meta name="theme-color" content="#030207">
+<title>Christmas.exe — A little wonder</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Great+Vibes&family=Manrope:wght@300;400;500&display=swap');
+*{box-sizing:border-box}html,body{margin:0;width:100%;min-height:100%;overflow-x:hidden;overflow-y:auto;background:#030207;color:#fff5ff;scroll-behavior:smooth}
+body{font-family:Manrope,Arial,sans-serif;background:radial-gradient(ellipse at 52% 56%,#170d20 0%,#090610 42%,#020106 100%)}
+canvas{position:fixed;inset:0;width:100%;height:100%;display:block}
+#scene{z-index:1}
+#dust{z-index:0;opacity:.8}
+.code{position:fixed;z-index:2;left:clamp(12px,4vw,58px);top:clamp(16px,5vh,55px);width:min(34vw,300px);font:clamp(7px,1.05vw,11px)/1.9 'DM Mono',monospace;color:#9b849e;opacity:.8;white-space:pre-wrap;text-shadow:0 0 12px #d878c5;pointer-events:none}
+.code .pink{color:#f7a5e5}.code .muted{color:#625568}
+.overlay{position:fixed;z-index:3;inset:0;display:flex;align-items:flex-end;justify-content:flex-end;padding:0 clamp(22px,7vw,100px) clamp(12vh,17vh,170px) 0;pointer-events:none}
+.greeting{text-align:right;opacity:0;transform:translateY(18px);animation:showText 1.6s ease 10.8s forwards}
+.script{font:clamp(35px,7vw,72px)/1.15 'Great Vibes',cursive;color:#ffe0f7;text-shadow:0 0 12px #ff8cde,0 0 30px #ec54ca}
+.to{font:clamp(10px,1.5vw,13px) 'DM Mono';letter-spacing:2px;color:#d6bdd5;margin-top:8px}
+.message{max-width:350px;margin:14px 0 0 auto;color:#d8cbd9;font-size:clamp(10px,1.5vw,13px);line-height:1.8;font-weight:300}
+.spark{color:#ffb5ed;letter-spacing:7px;margin-top:14px;font-size:13px;text-shadow:0 0 15px #ff72d2}
+@keyframes showText{to{opacity:1;transform:translateY(0)}}
+.hint{position:fixed;z-index:4;bottom:18px;left:50%;transform:translateX(-50%);font:8px 'DM Mono';letter-spacing:3px;color:#c69abd;white-space:nowrap;opacity:.9;animation:hintBob 1.8s ease-in-out infinite}@keyframes hintBob{50%{transform:translate(-50%,-7px)}}
+.replay{position:fixed;z-index:5;right:18px;bottom:16px;border:1px solid #bd7caf55;background:#140a18;color:#eeb9e2;border-radius:30px;padding:9px 13px;font:9px 'DM Mono';letter-spacing:1px}
+@media(max-width:650px){
+ .code{width:42vw;top:14px;left:12px;font-size:7px;line-height:1.65;opacity:.68}
+ .overlay{justify-content:center;align-items:flex-end;padding:0 16px 10vh}
+ .greeting{text-align:center}.message{margin:12px auto 0}.script{font-size:clamp(38px,10vw,58px)}
+ .hint{bottom:12px}.replay{right:10px;bottom:10px}
+}
+
+.letter-section{position:relative;z-index:6;margin-top:100svh;min-height:100svh;padding:70px 20px 90px;background:linear-gradient(180deg,#08040d 0%,#100817 55%,#07030b 100%);border-top:1px solid #e78bd522;text-align:center;overflow:hidden}
+.letter-section:before{content:"";position:absolute;inset:0;pointer-events:none;opacity:.3;background:radial-gradient(circle at 20% 20%,#ff8bdf22 0 1px,transparent 2px),radial-gradient(circle at 80% 50%,#ff8bdf18 0 1px,transparent 2px);background-size:55px 55px,80px 80px}
+.letter-inner{position:relative;z-index:1;width:min(100%,620px);margin:0 auto}
+.letter-kicker{font:9px 'DM Mono';letter-spacing:3px;color:#e9a6df;text-transform:uppercase}
+.letter-title{font:clamp(34px,8vw,54px) 'Great Vibes',cursive;color:#ffe0f7;text-shadow:0 0 18px #ff72d2;margin:15px 0 8px}
+.letter-sub{color:#c7b4c9;font-size:12px;line-height:1.8;margin:0 auto 28px;max-width:430px}
+.envelope-button{display:block;position:relative;width:210px;height:145px;margin:28px auto 22px;border:0;background:transparent;cursor:pointer;perspective:700px;filter:drop-shadow(0 15px 25px #0009)}
+.envelope-back{position:absolute;inset:10px 0 0;background:linear-gradient(145deg,#b64c98,#61234f);border:1px solid #ffc3ed;border-radius:8px}
+.envelope-paper{position:absolute;left:16px;right:16px;bottom:12px;height:105px;background:#fff0fa;color:#5e3155;border-radius:4px;padding:13px 10px;font:10px/1.6 'DM Mono';transform:translateY(0);transition:transform .9s ease;box-shadow:0 2px 9px #0005}
+.envelope-front{position:absolute;inset:10px 0 0;background:linear-gradient(145deg,#e18ac6,#8f3675);clip-path:polygon(0 0,50% 57%,100% 0,100% 100%,0 100%);border-radius:7px}
+.envelope-flap{position:absolute;top:10px;left:0;width:100%;height:75px;background:linear-gradient(145deg,#f5b5e0,#a94b8c);clip-path:polygon(0 0,100% 0,50% 100%);transform-origin:top;transition:transform .8s ease;z-index:3}
+.envelope-seal{position:absolute;z-index:4;left:50%;top:67px;transform:translateX(-50%);width:31px;height:31px;border-radius:50%;display:grid;place-items:center;background:radial-gradient(circle at 35% 25%,#ffe4f7,#d85eae 60%,#8b2c70);color:#fff5ff;font-size:15px;box-shadow:0 0 13px #ff9de4;transition:opacity .4s}
+.envelope-button.open .envelope-flap{transform:rotateX(180deg)}
+.envelope-button.open .envelope-paper{transform:translateY(-75px)}
+.envelope-button.open .envelope-seal{opacity:0}
+.tap-label{font:9px 'DM Mono';letter-spacing:2px;color:#d9a8d0;margin:8px 0 22px}
+.letter-message{max-width:520px;margin:0 auto;text-align:left;background:linear-gradient(145deg,#ffffff0c,#ffffff04);border:1px solid #e7a0d72e;border-radius:18px;padding:24px 23px;box-shadow:0 15px 45px #0005;opacity:0;transform:translateY(14px);max-height:0;overflow:hidden;transition:opacity .7s,transform .7s,max-height .8s}
+.letter-message.show{opacity:1;transform:translateY(0);max-height:900px}
+.letter-message p{max-width:none;margin:0 0 14px;color:#e6d9e7;font-size:13px;line-height:2}
+.letter-message .signoff{color:#ffb5ed;font-family:'Great Vibes',cursive;font-size:27px;margin:8px 0 0}
+.letter-footer{margin-top:28px;color:#816d83;font:8px 'DM Mono';letter-spacing:2px}
+@media(max-width:650px){.letter-section{padding:58px 18px 75px}.letter-message{padding:20px 17px}.letter-message p{font-size:12px}}
+</style></head>
+<body>
+<canvas id="dust"></canvas><canvas id="scene"></canvas>
+<div class="code" id="code"></div>
+<div class="overlay"><div class="greeting">
+ <div class="script">Merry Christmas</div>
+ <div class="to">✧ A WISH FOR YOU ✧</div>
+ <p class="message">Semoga damai, kasih, dan sukacita selalu hadir dalam setiap langkahmu. May your days be bright, your heart be peaceful, and your year be filled with beautiful beginnings.</p>
+ <div class="spark">✦ ❄ ✧ ❄ ✦</div>
+</div></div>
+<div class="hint">SCROLL DOWN FOR A LITTLE NOTE ↓</div>
+<button class="replay" id="replay">↻ REPLAY</button>
+<section class="letter-section">
+ <div class="letter-inner">
+  <div class="letter-kicker">✦ a small note, just for you ✦</div>
+  <h2 class="letter-title">Open when you have a moment</h2>
+  <p class="letter-sub">Ada sedikit pesan Natal. Nggak panjang-panjang amat… okay, mungkin sedikit panjang. Hehe.</p>
+  <button class="envelope-button" id="envelope" aria-label="Buka amplop">
+   <span class="envelope-back"></span>
+   <span class="envelope-paper">To: You<br>One little Christmas note<br><br>with warm wishes ♡</span>
+   <span class="envelope-front"></span>
+   <span class="envelope-flap"></span>
+   <span class="envelope-seal">♡</span>
+  </button>
+  <div class="tap-label" id="tapLabel">TAP THE ENVELOPE TO OPEN · KLIK AMPLOPNYA</div>
+  <article class="letter-message" id="letterMessage">
+   <p>Haii! Merry Christmas yaa! 🎄✨</p>
+   <p>Semoga Natal tahun ini jadi salah satu momen yang menyenangkan buat kamu. Semoga hari-harimu dipenuhi hal-hal baik, banyak tawa, makanan enak, waktu istirahat yang cukup, dan orang-orang yang bikin kamu nyaman.</p>
+   <p>Honestly, kita mungkin nggak selalu ngobrol setiap waktu, dan mungkin juga nggak selalu tahu apa yang lagi terjadi di hidup masing-masing. But still, I hope life treats you kindly. Kalau belakangan ini ada hari yang terasa berat, semoga setelah ini ada lebih banyak hari yang ringan dan menyenangkan buat kamu.</p>
+   <p>Semoga semua rencana yang lagi kamu usahain pelan-pelan bisa tercapai. Jangan lupa kasih waktu buat diri sendiri, jangan terlalu keras sama diri sendiri, dan tetap jadi versi kamu yang apa adanya. You don't have to make every day perfect. Sometimes, having a peaceful day is already something worth being grateful for.</p>
+   <p>Pokoknya, enjoy your Christmas! Semoga ada banyak alasan buat senyum, banyak cerita seru buat dikenang, dan banyak kejutan kecil yang bikin kamu happy. Thanks for being a nice part of this year. Wishing you happiness, good health, and good things ahead. 🤍</p>
+   <p class="signoff">Once again, Merry Christmas!</p>
+  </article>
+  <div class="letter-footer">MADE WITH A LITTLE CHRISTMAS MAGIC · 2026</div>
+ </div>
+</section>
+<script>
+const codeLines=[
+'<span class="muted">// Christmas Eve</span>',
+'<span class="pink">const</span> tree = new Pine();',
+'',
+'<span class="pink">const</span> light = gift.open();',
+'<span class="pink">await</span> light.spiral();',
+'<span class="pink">const</span> dust = light.scatter();',
+'<span class="pink">await</span> dust.gather();',
+'',
+'tree.formFrom(dust);',
+'',
+'<span class="pink">await</span> dust.trace(ribbon);',
+'tree.tip = heart();',
+'write("Merry Christmas");',
+'send("warm wishes");'
+];
+document.getElementById('code').innerHTML=codeLines.join('\n');
+const c=document.getElementById('scene'),ctx=c.getContext('2d'),d=document.getElementById('dust'),dx=d.getContext('2d');
+let W=innerWidth,H=innerHeight,D=1,stars=[],parts=[],start=performance.now(),raf=0;
+const rand=(a,b)=>a+Math.random()*(b-a);
+function resize(){
+ W=innerWidth;H=innerHeight;D=Math.min(devicePixelRatio||1,2);
+ [c,d].forEach(el=>{el.width=W*D;el.height=H*D;el.style.width=W+'px';el.style.height=H+'px'});
+ ctx.setTransform(D,0,0,D,0,0);dx.setTransform(D,0,0,D,0,0);
+ stars=Array.from({length:190},()=>({x:rand(0,W),y:rand(0,H),r:rand(.35,1.3),p:rand(0,6.28),v:rand(.4,1.4)}));
+ makeParticles();
+}
+function makeParticles(){
+ parts=[];let count=Math.min(1800,Math.floor(W*H/420));
+ for(let i=0;i<count;i++){
+  let u=Math.random(),angle=rand(0,Math.PI*2),y=rand(.04,.98);
+  let radius=(1-y)*.27* Math.min(W,H)*(.65+Math.random()*.35);
+  let x=Math.cos(angle)*radius;
+  parts.push({x,y,angle,r:rand(.45,1.5),delay:rand(0,3.4),phase:rand(0,6.28),bright:Math.random()});
+ }
+}
+function heartPath(x,y,s){
+ ctx.beginPath();ctx.moveTo(x,y+s*.3);
+ ctx.bezierCurveTo(x-s*1.15,y-s*.35,x-s*.65,y-s*1.05,x,y-s*.35);
+ ctx.bezierCurveTo(x+s*.65,y-s*1.05,x+s*1.15,y-s*.35,x,y+s*.3);
+}
+function drawGift(x,y,scale,alpha){
+ ctx.save();ctx.globalAlpha=alpha;ctx.translate(x,y);ctx.scale(scale,scale);
+ ctx.shadowColor='#ff9fe5';ctx.shadowBlur=18;
+ let g=ctx.createLinearGradient(-20,0,20,36);g.addColorStop(0,'#ffe1f5');g.addColorStop(.5,'#d45aa9');g.addColorStop(1,'#76265f');
+ ctx.fillStyle=g;ctx.fillRect(-19,0,38,27);ctx.fillStyle='#ffd0ed';ctx.fillRect(-4,0,8,27);
+ ctx.fillStyle='#e98acb';ctx.fillRect(-23,-6,46,9);ctx.strokeStyle='#ffe0f5';ctx.lineWidth=2;ctx.beginPath();ctx.ellipse(-7,-11,8,5,-.4,0,Math.PI*2);ctx.ellipse(7,-11,8,5,.4,0,Math.PI*2);ctx.stroke();ctx.restore();
+}
+function frame(now){
+ const t=(now-start)/1000;ctx.clearRect(0,0,W,H);dx.clearRect(0,0,W,H);
+ // quiet twinkling background
+ for(let s of stars){let a=.15+.5*(.5+.5*Math.sin(t*s.v+s.p));dx.globalAlpha=a;dx.fillStyle='#f9dafa';dx.beginPath();dx.arc(s.x,s.y,s.r,0,Math.PI*2);dx.fill()}
+ dx.globalAlpha=1;
+ const cx=W*(W<650?.5:.53),base=H*.79,treeH=Math.min(H*.57,W*.68),treeW=Math.min(W*.39,H*.4);
+ // gift appears first, then particles rise and assemble
+ let giftAlpha=Math.min(1,Math.max(0,(t-.2)*1.5))*(t<3.5?1:Math.max(0,1-(t-3.5)*1.6));
+ drawGift(cx,base+17,.82+Math.min(.18,t*.08),giftAlpha);
+ const assemble=Math.max(0,Math.min(1,(t-2.1)/4.7));
+ if(assemble>0){
+  for(let p of parts){
+   let local=Math.max(0,Math.min(1,(assemble*1.18-p.delay*.09)));
+   if(local<=0)continue;
+   let yy=base-treeH*(.06+p.y*.94),width=(1-p.y)*treeW;
+   let twist=p.angle+p.y*9+t*.12;
+   let tx=cx+Math.cos(twist)*width*(.28+.72*p.bright);
+   let ty=yy;
+   let sx=cx+Math.cos(p.angle)*treeW*1.3,sy=base+rand(-35,55);
+   let x=sx+(tx-sx)*local,y=sy+(ty-sy)*local;
+   let twinkle=.5+.5*Math.sin(t*3+p.phase);
+   ctx.globalAlpha=(.25+twinkle*.7)*local;ctx.fillStyle=p.bright>.93?'#fffaff':p.bright>.62?'#ffc6ef':'#f18bdc';
+   ctx.shadowColor='#ff8bdc';ctx.shadowBlur=4+twinkle*12;ctx.beginPath();ctx.arc(x,y,p.r*(.8+twinkle*.6),0,Math.PI*2);ctx.fill();
+  }
+  // spiral glowing ribbon
+  let ribbonProgress=Math.max(0,Math.min(1,(t-5.2)/3.4));
+  if(ribbonProgress>0){
+   ctx.save();ctx.globalAlpha=ribbonProgress;ctx.lineWidth=2.2;ctx.strokeStyle='#ffc3ed';ctx.shadowColor='#ff73d5';ctx.shadowBlur=17;ctx.beginPath();
+   let steps=240,lim=steps*ribbonProgress;
+   for(let i=0;i<=lim;i++){let q=i/steps,yy=base-treeH*(.08+q*.88),rad=(1-q)*treeW*.9,ang=q*Math.PI*6.2+t*.1,x=cx+Math.cos(ang)*rad,y=yy;if(i===0)ctx.moveTo(x,y);else ctx.lineTo(x,y)}
+   ctx.stroke();ctx.restore();
+  }
+  // heart topper
+  let heartAlpha=Math.max(0,Math.min(1,(t-8)/1.5));
+  if(heartAlpha>0){ctx.save();ctx.globalAlpha=heartAlpha;ctx.translate(cx,base-treeH-16);let pulse=1+.08*Math.sin(t*3);ctx.scale(pulse,pulse);ctx.shadowColor='#ff9ee8';ctx.shadowBlur=24;ctx.fillStyle='#ffd4f2';heartPath(0,0,15);ctx.fill();ctx.restore()}
+ }
+ // subtle floor glow
+ let glow=ctx.createRadialGradient(cx,base+12,2,cx,base+12,treeW*.95);glow.addColorStop(0,'#ff9be82b');glow.addColorStop(1,'#ff9be800');ctx.fillStyle=glow;ctx.fillRect(cx-treeW,base-5,treeW*2,75);
+ requestAnimationFrame(frame);
+}
+function replay(){start=performance.now();document.querySelector('.greeting').style.animation='none';void document.querySelector('.greeting').offsetWidth;document.querySelector('.greeting').style.animation='showText 1.6s ease 10.8s forwards'}
+document.getElementById('replay').onclick=replay;
+const envelope=document.getElementById('envelope');
+envelope.addEventListener('click',()=>{envelope.classList.toggle('open');const opened=envelope.classList.contains('open');document.getElementById('letterMessage').classList.toggle('show',opened);document.getElementById('tapLabel').textContent=opened?'A LITTLE NOTE FOR YOU ♡':'TAP THE ENVELOPE TO OPEN · KLIK AMPLOPNYA';});
+addEventListener('resize',resize);resize();requestAnimationFrame(frame);
+</script></body></html>
